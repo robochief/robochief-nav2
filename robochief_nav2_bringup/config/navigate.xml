@@ -1,0 +1,16 @@
+<!-- Plan once per goal (a new goal mid-drive replans and the controller re-times from the current
+     speed). FollowPath fails (blocked for block_timeout, tracking error, not settled) -> wait 1 s and
+     go again: the planner now sees whatever blocked it and routes around. Three tries, then the goal fails. -->
+<root main_tree_to_execute="MainTree">
+  <BehaviorTree ID="MainTree">
+    <RecoveryNode number_of_retries="3" name="Navigate">
+      <PipelineSequence name="PlanThenFollow">
+        <GoalUpdatedController>
+          <ComputePathToPose goal="{goal}" path="{path}" planner_id="PLANNER"/>
+        </GoalUpdatedController>
+        <FollowPath path="{path}" controller_id="FollowPath"/>
+      </PipelineSequence>
+      <Wait wait_duration="1"/>
+    </RecoveryNode>
+  </BehaviorTree>
+</root>

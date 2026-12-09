@@ -1,0 +1,10 @@
+<class_libraries>
+  <library path="robochief_nav2_trajectory">
+    <class type="robochief_nav2_trajectory::TrajectoryController" base_class_type="nav2_core::Controller">
+      <description>wp_follower's executor: re-times the path under the robot's limits, ff + P on P(t), slows the reference clock before obstacles.</description>
+    </class>
+    <class type="robochief_nav2_trajectory::SplinePlanner" base_class_type="nav2_core::GlobalPlanner">
+      <description>grid_planner: A* on the costmap's distance field, line-of-sight pruning, Catmull-Rom spline checked for clearance.</description>
+    </class>
+  </library>
+</class_libraries>

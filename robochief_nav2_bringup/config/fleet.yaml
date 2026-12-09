@@ -1,0 +1,20 @@
+# Overrides of nav2.yaml for a robot in an FMS fleet (robot.launch.py, namespaced): the costmaps
+# take the walls from the shared map_server (/map, from the FMS map via fms_map.py), not a fixed
+# arena box, so the SplinePlanner can plan on it too. Other robots are kept apart by the FMS's
+# traffic reservations; ViconLayer is left out until robots see each other (see README).
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      plugins: [static_layer, inflation_layer]
+      static_layer:
+        plugin: nav2_costmap_2d::StaticLayer
+        map_topic: /map
+        map_subscribe_transient_local: true
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      plugins: [static_layer, inflation_layer]
+      static_layer:
+        plugin: nav2_costmap_2d::StaticLayer
+        map_topic: /map
+        map_subscribe_transient_local: true
