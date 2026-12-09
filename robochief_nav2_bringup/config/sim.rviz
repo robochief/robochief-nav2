@@ -1,0 +1,97 @@
+Panels:
+- Class: rviz_common/Displays
+  Name: Displays
+- Class: rviz_common/Tool Properties
+  Name: Tool Properties
+Visualization Manager:
+  Class: ''
+  Displays:
+  - Class: rviz_default_plugins/Map
+    Name: Map
+    Enabled: true
+    Alpha: 0.8
+    Topic:
+      Value: /map
+      Durability Policy: Transient Local
+  - Class: rviz_default_plugins/Map
+    Name: Global costmap
+    Enabled: true
+    Alpha: 0.4
+    Color Scheme: costmap
+    Topic:
+      Value: /sim01/global_costmap/costmap
+      Durability Policy: Transient Local
+  - Class: rviz_default_plugins/Map
+    Name: Local costmap
+    Enabled: true
+    Alpha: 0.5
+    Color Scheme: costmap
+    Topic:
+      Value: /sim01/local_costmap/costmap
+      Durability Policy: Transient Local
+  - Class: rviz_default_plugins/Path
+    Name: Planned path (SplinePlanner)
+    Enabled: true
+    Color: 0; 170; 0
+    Line Width: 0.03
+    Line Style: Billboards
+    Topic:
+      Value: /sim01/plan
+  - Class: rviz_default_plugins/Path
+    Name: Timed trajectory (TrajectoryController)
+    Enabled: true
+    Color: 52; 101; 164
+    Topic:
+      Value: /sim01/controller_server/trajectory
+      Durability Policy: Transient Local
+  - Class: rviz_default_plugins/Odometry
+    Name: Driven (odom)
+    Enabled: true
+    Keep: 400
+    Topic:
+      Value: /sim01/odom
+    Shape:
+      Value: Arrow
+      Color: 204; 0; 0
+      Shaft Length: 0.2
+      Head Length: 0.1
+      Shaft Radius: 0.02
+      Head Radius: 0.05
+  - Class: rviz_default_plugins/Pose
+    Name: Reference
+    Enabled: true
+    Color: 52; 101; 164
+    Shape: Axes
+    Topic:
+      Value: /sim01/controller_server/reference
+  - Class: rviz_default_plugins/Polygon
+    Name: Footprint
+    Enabled: true
+    Color: 204; 0; 0
+    Topic:
+      Value: /sim01/local_costmap/published_footprint
+  - Class: rviz_default_plugins/TF
+    Name: TF
+    Enabled: true
+    Marker Scale: 0.6
+  Enabled: true
+  Global Options:
+    Fixed Frame: map
+    Background Color: 255; 255; 255
+    Frame Rate: 30
+  Tools:
+  - Class: rviz_default_plugins/MoveCamera
+  - Class: rviz_default_plugins/Select
+  - Class: rviz_default_plugins/SetGoal
+    Topic:
+      Value: /sim01/goal_pose
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Name: Current View
+      Scale: 60
+      X: 0
+      Y: 0
+Window Geometry:
+  Width: 1500
+  Height: 900

@@ -16,13 +16,15 @@ sees it twice: keep one.
 | Package | Contents |
 |---|---|
 | `robochief_nav2_plugins` (git submodule: [robochief-nav2-plugins](https://gitlab.tu-dortmund.de/flw/robochief/robochief-nav2-plugins)) | **TrajectoryController**, **SplinePlanner**, **ViconLayer** (and the formations' SE2PathTracker). Their README documents the plugins and parameters. |
-| `robochief_nav2_bringup` | `nav2.yaml`, behaviour tree, `nav2.launch.py` (one robot), `robot.launch.py` (namespaced fleet robot), `map.launch.py` + `fms_map.py` (robochief-fms map → Nav2 map), `fake_base.py` (sim drive), sim harness (`sim_robot.py`, `compare.sh`, `plot_compare.py`), `fleet.rviz`. |
+| `robochief_nav2_bringup` | `nav2.yaml`, behaviour tree, `nav2.launch.py` (one robot), `robot.launch.py` (namespaced fleet robot), `map.launch.py` + `fms_map.py` (robochief-fms map → Nav2 map), `fake_base.py` (sim drive), sim harness (`sim_robot.py`, `compare.sh`, `plot_compare.py`), `fleet.rviz`, `sim.launch.py` + `sim.rviz` (one sim robot to drive by hand). |
 
 ## Use
 
 ```bash
 colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
 ros2 launch robochief_nav2_bringup nav2.launch.py planner:=Spline      # Spline | Smac | ThetaStar
+# one sim robot on an FMS map, RViz "2D Goal Pose" sends goals (map:=, x:=, y:=, max_vel:=, planner:=)
+ROS_DOMAIN_ID=131 ROS_LOCALHOST_ONLY=1 ros2 launch robochief_nav2_bringup sim.launch.py
 # FMS fleet (robochief-fms, branch nav2-fleet): 6 namespaced sim robots on a racetrack map
 WAREHOUSE_AUTO=0 FMS_GRANT_AHEAD=12 NAV_MODE=nav2 N=6 V_MAX=5.0 \
   SPAWN="-9.0 -1.5;-9.0 0.0;-9.0 1.5;9.0 -1.5;9.0 0.0;9.0 1.5" ./run.sh --sim --broker localhost --map racetrack_4.yaml
