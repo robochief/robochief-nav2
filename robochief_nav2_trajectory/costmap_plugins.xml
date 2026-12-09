@@ -1,7 +1,0 @@
-<class_libraries>
-  <library path="robochief_nav2_trajectory">
-    <class type="robochief_nav2_trajectory::ViconLayer" base_class_type="nav2_costmap_2d::Layer">
-      <description>Vicon obstacle cloud as lethal cells, replaced every message.</description>
-    </class>
-  </library>
-</class_libraries>

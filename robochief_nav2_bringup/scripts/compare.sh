@@ -1,6 +1,6 @@
 #!/bin/bash
 # One sim run: compare.sh <cpp|py> <scenario> [planner=Spline] [log.npz]
-#   cpp = Nav2 + robochief_nav2_trajectory plugins; py = nav2_bridge + wp_follower (robochief-navigation / -ros2-control)
+#   cpp = Nav2 + robochief_nav2_plugins plugins; py = nav2_bridge + wp_follower (robochief-navigation / -ros2-control)
 # Isolated: ROS_DOMAIN_ID 78, localhost only. Prints sim_robot.py's JSON lines and the stacks' CPU seconds.
 STACK=$1 SC=$2 PLANNER=${3:-Spline} LOG=${4:-}
 source /opt/ros/humble/setup.bash

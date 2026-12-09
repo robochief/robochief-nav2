@@ -16,7 +16,7 @@ planner_server:
     expected_planner_frequency: 1.0
     planner_plugins: [Spline, Smac, ThetaStar]
     Spline:
-      plugin: robochief_nav2_trajectory::SplinePlanner
+      plugin: robochief_nav2_plugins::SplinePlanner
       clearance: 0.445
       wall: 0.3
       max_linear_vel: 2.0
@@ -56,7 +56,7 @@ controller_server:
       trans_stopped_velocity: 0.05
       rot_stopped_velocity: 0.05
     FollowPath:
-      plugin: robochief_nav2_trajectory::TrajectoryController
+      plugin: robochief_nav2_plugins::TrajectoryController
       max_linear_vel: 2.0
       max_linear_acc: 3.0
       max_angular_vel: 3.0
@@ -89,7 +89,7 @@ global_costmap:
       always_send_full_costmap: true
       plugins: [vicon_layer, inflation_layer]
       vicon_layer:
-        plugin: robochief_nav2_trajectory::ViconLayer
+        plugin: robochief_nav2_plugins::ViconLayer
         topic: /vicon_obstacles
       inflation_layer:      # display + the stock planners; SplinePlanner uses exact distances
         plugin: nav2_costmap_2d::InflationLayer
@@ -110,7 +110,7 @@ local_costmap:
       robot_radius: 0.25
       plugins: [vicon_layer, inflation_layer]
       vicon_layer:
-        plugin: robochief_nav2_trajectory::ViconLayer
+        plugin: robochief_nav2_plugins::ViconLayer
         topic: /vicon_obstacles
       inflation_layer:
         plugin: nav2_costmap_2d::InflationLayer

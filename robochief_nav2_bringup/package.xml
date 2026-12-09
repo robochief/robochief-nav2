@@ -2,11 +2,11 @@
 <package format="3">
   <name>robochief_nav2_bringup</name>
   <version>0.1.0</version>
-  <description>Nav2 bringup for robochief with robochief_nav2_trajectory's plugins, plus a sim harness.</description>
+  <description>Nav2 bringup for robochief with robochief_nav2_plugins's plugins, plus a sim harness.</description>
   <maintainer email="aaron@todo.todo">aaron</maintainer>
   <license>BSD-3-Clause</license>
   <buildtool_depend>ament_cmake</buildtool_depend>
-  <exec_depend>robochief_nav2_trajectory</exec_depend>
+  <exec_depend>robochief_nav2_plugins</exec_depend>
   <exec_depend>nav2_planner</exec_depend>
   <exec_depend>nav2_controller</exec_depend>
   <exec_depend>nav2_behaviors</exec_depend>

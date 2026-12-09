@@ -1,12 +1,21 @@
 # robochief-nav2
 
-Nav2 plugins for the RoboChief kiwi drive, ported from `robochief-ros2-control`'s `wp_follower` and
-`robochief-navigation`'s `grid_planner`, plus a bringup for single robots and for FMS-orchestrated
-fleets. Clone into a colcon workspace's `src/` (ROS 2 Humble).
+Nav2 for the RoboChief kiwi drive: bringup for single robots and for FMS-orchestrated fleets, plus
+the sim harness. The plugins (`wp_follower` and `grid_planner` ported to C++) come from the
+`robochief_nav2_plugins` submodule. Clone into a colcon workspace's `src/` with its submodule (ROS 2 Humble):
+
+```bash
+git clone --recurse-submodules git@gitlab.tu-dortmund.de:flw/robochief/robochief-nav2.git src
+# already cloned: git submodule update --init
+```
+
+The plugins live in their own repo, so `robochief_formation` and this bringup share one copy. If
+`robochief_nav2_plugins` is also in the same workspace from elsewhere (e.g. `robochief_ws`), colcon
+sees it twice: keep one.
 
 | Package | Contents |
 |---|---|
-| `robochief_nav2_trajectory` | **TrajectoryController** (`nav2_core::Controller`): re-times any path under the robot's limits (C++ port of `path_trajectory.py`, identical to 0.0 mm, see `test/compare_python.py`), tracks it with feedforward + P, compensates pose latency, and slows the reference clock before obstacles. **SplinePlanner** (`nav2_core::GlobalPlanner`): A* on the costmap's exact distance field, line-of-sight pruning, Catmull-Rom spline checked for clearance. **ViconLayer** (costmap layer): the Vicon obstacle cloud as lethal cells, replaced every message. |
+| `robochief_nav2_plugins` (git submodule: [robochief-nav2-plugins](https://gitlab.tu-dortmund.de/flw/robochief/robochief-nav2-plugins)) | **TrajectoryController**, **SplinePlanner**, **ViconLayer** (and the formations' SE2PathTracker). Their README documents the plugins and parameters. |
 | `robochief_nav2_bringup` | `nav2.yaml`, behaviour tree, `nav2.launch.py` (one robot), `robot.launch.py` (namespaced fleet robot), `map.launch.py` + `fms_map.py` (robochief-fms map → Nav2 map), `fake_base.py` (sim drive), sim harness (`sim_robot.py`, `compare.sh`, `plot_compare.py`), `fleet.rviz`. |
 
 ## Use
