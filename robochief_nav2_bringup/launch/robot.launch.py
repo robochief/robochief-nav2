@@ -1,5 +1,7 @@
 """One robot of an FMS fleet, namespaced /<name>: Nav2 (planner, controller, behaviours, BT) with
 nav2.yaml + fleet.yaml, TF on /<name>/tf; sim:=true adds fake_base.py at (x, y, yaw).
+max_offset:= limits the controller's swerve (fleet: half an FMS grid cell); vicon:=true adds the
+robot's own Vicon cloud (<name>/vicon_obstacles) to its local costmap (vicon.yaml).
 The FMS drives it through FollowPath (robochief-fms nav2_relay.py); NavigateToPose plans on /map.
 
     ros2 launch robochief_nav2_bringup robot.launch.py name:=sim01 sim:=true x:=0 y:=-3.5 max_vel:=0.8
@@ -24,9 +26,16 @@ def nodes(context):
     bt = os.path.join(tempfile.gettempdir(), f'robochief_navigate_{name}.xml')
     with open(bt, 'w') as f:
         f.write(xml)
-    params = [RewrittenYaml(source_file=os.path.join(share, 'config', f), root_key=name, convert_types=True,
-                            param_rewrites={'max_linear_vel': v})
-              for f in ('nav2.yaml', 'fleet.yaml')]
+    files = [os.path.join(share, 'config', f) for f in ('nav2.yaml', 'fleet.yaml')]
+    if LC('vicon').perform(context) == 'true':
+        with open(os.path.join(share, 'config', 'vicon.yaml')) as f:
+            vy = f.read().replace('/NAME/', f'/{name}/')
+        files.append(os.path.join(tempfile.gettempdir(), f'robochief_vicon_{name}.yaml'))
+        with open(files[-1], 'w') as f:
+            f.write(vy)
+    params = [RewrittenYaml(source_file=f, root_key=name, convert_types=True,
+                            param_rewrites={'max_linear_vel': v, 'swerve_max_offset': LC('max_offset').perform(context)})
+              for f in files]
     tf = [('/tf', 'tf'), ('/tf_static', 'tf_static')]
     kw = dict(namespace=name, remappings=tf, output='screen')
     names = ['planner_server', 'controller_server', 'behavior_server', 'bt_navigator']
@@ -46,4 +55,4 @@ def nodes(context):
 def generate_launch_description():
     return LaunchDescription([DeclareLaunchArgument(k, default_value=d) for k, d in (
         ('name', 'sim01'), ('sim', 'false'), ('x', '0.0'), ('y', '0.0'), ('yaw', '0.0'),
-        ('max_vel', '2.0'), ('planner', 'Spline'))] + [OpaqueFunction(function=nodes)])
+        ('max_vel', '2.0'), ('planner', 'Spline'), ('max_offset', '1.0'), ('vicon', 'false'))] + [OpaqueFunction(function=nodes)])

@@ -70,6 +70,11 @@ controller_server:
       settle_time: 2.0
       stop_clearance: 0.37
       block_timeout: 5.0
+      swerve_max_offset: 1.0          # m sideways at most (robot.launch.py max_offset:=)
+      swerve_clearance_min: 0.5       # m kept while swerving at standstill, + gain * v, up to max
+      swerve_clearance_gain: 0.1      # s
+      swerve_clearance_max: 1.0
+      swerve_lateral_acc: 2.5
 
 global_costmap:
   global_costmap:
