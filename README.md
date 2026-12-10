@@ -16,7 +16,7 @@ sees it twice: keep one.
 | Package | Contents |
 |---|---|
 | `robochief_nav2_plugins` (git submodule: [robochief-nav2-plugins](https://gitlab.tu-dortmund.de/flw/robochief/robochief-nav2-plugins)) | **TrajectoryController**, **SplinePlanner**, **ViconLayer** (and the formations' SE2PathTracker). Their README documents the plugins and parameters. |
-| `robochief_nav2_bringup` | `nav2.yaml`, behaviour tree, `nav2.launch.py` (one robot), `robot.launch.py` (namespaced fleet robot), `map.launch.py` + `fms_map.py` (robochief-fms map → Nav2 map), `fake_base.py` (sim drive), sim harness (`sim_robot.py`, `compare.sh`, `plot_compare.py`), `fleet.rviz`, `sim.launch.py` + `sim.rviz` (one sim robot to drive by hand). |
+| `robochief_nav2_bringup` | `nav2.yaml`, behaviour tree, `nav2.launch.py` (one robot), `robot.launch.py` (namespaced fleet robot), `map.launch.py` + `fms_map.py` (robochief-fms map → Nav2 map), `fake_base.py` (sim drive), sim harness (`sim_robot.py`, `compare.sh`, `plot_compare.py`), `fleet.rviz`, `sim.launch.py` + `sim.rviz` (one sim robot to drive by hand), `warehouse.launch.py` + `warehouse.yaml` + `humans.py` (Gazebo warehouse with walking humans). |
 
 ## Use
 
@@ -25,6 +25,9 @@ colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
 ros2 launch robochief_nav2_bringup nav2.launch.py planner:=Spline      # Spline | Smac | ThetaStar
 # one sim robot on an FMS map, RViz "2D Goal Pose" sends goals (map:=, x:=, y:=, max_vel:=, planner:=)
 ROS_DOMAIN_ID=131 ROS_LOCALHOST_ONLY=1 ros2 launch robochief_nav2_bringup sim.launch.py   # + coverage: "Publish Point" corners, "2D Pose Estimate" start
+# RoboChief URDF in the Gazebo small warehouse with walking humans (lidar costmaps, AMCL on the SLAM map).
+# Needs robochief_gazebo (robochief_ws) and small_warehouse_world (sim_ws) sourced first. humans:= localization:=amcl|odom gui:=
+ros2 launch robochief_nav2_bringup warehouse.launch.py
 # FMS fleet (robochief-fms, branch nav2-fleet): 6 namespaced sim robots on a racetrack map
 WAREHOUSE_AUTO=0 FMS_GRANT_AHEAD=12 NAV_MODE=nav2 N=6 V_MAX=5.0 \
   SPAWN="-9.0 -1.5;-9.0 0.0;-9.0 1.5;9.0 -1.5;9.0 0.0;9.0 1.5" ./run.sh --sim --broker localhost --map racetrack_4.yaml

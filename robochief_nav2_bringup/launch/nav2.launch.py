@@ -1,5 +1,6 @@
 """Nav2 with the robochief plugins. planner:=Spline|Smac|ThetaStar. Needs TF map->base_link and
-/vicon_obstacles (robochief_navigation vicon_obstacles.py, or sim_robot.py)."""
+/vicon_obstacles (robochief_navigation vicon_obstacles.py, or sim_robot.py).
+params_extra:= a yaml over nav2.yaml (e.g. warehouse.yaml)."""
 import os
 import tempfile
 
@@ -19,7 +20,8 @@ def nodes(context):
     bt = os.path.join(tempfile.gettempdir(), 'robochief_navigate.xml')
     with open(bt, 'w') as f:
         f.write(xml)
-    common = [params, {'use_sim_time': sim}]
+    extra = LaunchConfiguration('params_extra').perform(context)
+    common = [params] + ([extra] if extra else []) + [{'use_sim_time': sim}]
     names = ['planner_server', 'controller_server', 'behavior_server', 'bt_navigator']
     out = [Node(package='nav2_planner', executable='planner_server', parameters=common, output='screen'),
            Node(package='nav2_controller', executable='controller_server', parameters=common, output='screen'),
@@ -35,4 +37,5 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('planner', default_value='Spline'),
         DeclareLaunchArgument('use_sim_time', default_value='false'),
+        DeclareLaunchArgument('params_extra', default_value=''),
         OpaqueFunction(function=nodes)])
