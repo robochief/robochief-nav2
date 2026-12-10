@@ -74,6 +74,21 @@ Visualization Manager:
     Name: TF
     Enabled: true
     Marker Scale: 0.6
+  - Class: rviz_default_plugins/Polygon
+    Name: Coverage polygon
+    Enabled: true
+    Color: 230; 120; 0
+    Topic:
+      Value: /sim01/coverage_polygon
+      Durability Policy: Transient Local
+  - Class: rviz_default_plugins/Path
+    Name: Coverage lanes
+    Enabled: true
+    Color: 230; 120; 0
+    Alpha: 0.6
+    Topic:
+      Value: /sim01/coverage_path
+      Durability Policy: Transient Local
   Enabled: true
   Global Options:
     Fixed Frame: map
@@ -85,6 +100,13 @@ Visualization Manager:
   - Class: rviz_default_plugins/SetGoal
     Topic:
       Value: /sim01/goal_pose
+  - Class: rviz_default_plugins/PublishPoint
+    Topic:
+      Value: /clicked_point
+    Single click: true
+  - Class: rviz_default_plugins/SetInitialPose
+    Topic:
+      Value: /sim01/coverage_start
   Views:
     Current:
       Class: rviz_default_plugins/TopDownOrtho
