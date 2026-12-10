@@ -89,6 +89,21 @@ Visualization Manager:
     Color: 204; 0; 0
     Topic:
       Value: /local_costmap/published_footprint
+  - Class: rviz_default_plugins/Polygon
+    Name: Coverage polygon
+    Enabled: true
+    Color: 230; 120; 0
+    Topic:
+      Value: /coverage_polygon
+      Durability Policy: Transient Local
+  - Class: rviz_default_plugins/Path
+    Name: Coverage lanes
+    Enabled: true
+    Color: 230; 120; 0
+    Alpha: 0.6
+    Topic:
+      Value: /coverage_path
+      Durability Policy: Transient Local
   Enabled: true
   Global Options:
     Fixed Frame: map
@@ -101,6 +116,13 @@ Visualization Manager:
     Topic:
       Value: /goal_pose
   - Class: rviz_default_plugins/Measure
+  - Class: rviz_default_plugins/PublishPoint
+    Topic:
+      Value: /clicked_point
+    Single click: true
+  - Class: rviz_default_plugins/SetInitialPose
+    Topic:
+      Value: /coverage_start
   Views:
     Current:
       Class: rviz_default_plugins/TopDownOrtho

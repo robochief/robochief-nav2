@@ -11,6 +11,7 @@ This launch:
 - vicon_obstacles.py: every Vicon object except $ROBOT -> /vicon_obstacles (polygons: obstacles.yaml there,
   default a 1 m square), which the ViconLayer puts in both costmaps.
 - nav2.launch.py (SplinePlanner + TrajectoryController with swerve), limits from max_vel / max_acc.
+- coverage_server: RViz Publish Point corners + 2D Pose Estimate start -> boustrophedon coverage.
 Goals: RViz 2D Goal Pose (/goal_pose) or NavigateToPose. Needs $ROBOT (default rc08).
 """
 import os
@@ -42,6 +43,11 @@ def setup(context):
                                      'mqtt_client_name': f'ROS2-sub-{robot}-nav2-'}]),
         Node(package='robochief_navigation', executable='vicon_obstacles.py', name='vicon_obstacles', output='screen',
              parameters=[{'robot_name': robot, 'config': os.path.join(cfg, 'obstacles.yaml'), 'rate': 20.0}]),
+        # coverage: RViz "Publish Point" corners -> /clicked_point, "2D Pose Estimate" start -> /coverage_start.
+        # Obstacles from the global costmap (the Vicon objects): cells >= 99 = the objects grown by the robot radius.
+        Node(package='robochief_nav2_plugins', executable='coverage_server', output='screen',
+             parameters=[{'map_topic': '/global_costmap/costmap', 'lethal_threshold': 99,
+                          'spacing': float(LC('spacing').perform(context))}]),
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(os.path.join(share, 'launch', 'nav2.launch.py')),
             launch_arguments={'planner': LC('planner'), 'params_extra': limits}.items()),
@@ -54,4 +60,5 @@ def generate_launch_description():
         DeclareLaunchArgument('max_vel', default_value='0.5', description='m/s (nav2.yaml: 2.0)'),
         DeclareLaunchArgument('max_acc', default_value='1.0', description='m/s^2 (nav2.yaml: 3.0)'),
         DeclareLaunchArgument('planner', default_value='Spline'),
+        DeclareLaunchArgument('spacing', default_value='0.6', description='coverage lane spacing (m)'),
         OpaqueFunction(function=setup)])

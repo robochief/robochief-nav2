@@ -12,7 +12,7 @@ LOG=/tmp/nav2_lab; mkdir -p "$LOG" ~/bags
 launch() { local n=$1; shift; setsid nohup ros2 launch "$@" > "$LOG/$n.log" 2>&1 & }
 # pkill -f would also match the shell that typed this command line (an ssh one-liner): skip our own parents
 killpat() { local p; for p in $(pgrep -f "$1"); do [ "$p" = "$$" ] || [ "$p" = "$PPID" ] || kill -"$2" "$p" 2>/dev/null; done; }
-PATS='ros2_control_node|robot_state_publisher|joy_node|teleop_node|ekf_node|vicon_map_odom|safety.py|crazyflie_imu_bridge|sub_mqtt|vicon_obstacles.py|planner_server|controller_server|behavior_server|bt_navigator|lifecycle_manager|ros2 bag record'
+PATS='ros2_control_node|robot_state_publisher|joy_node|teleop_node|ekf_node|vicon_map_odom|safety.py|crazyflie_imu_bridge|sub_mqtt|vicon_obstacles.py|coverage_server|planner_server|controller_server|behavior_server|bt_navigator|lifecycle_manager|ros2 bag record'
 
 case "$1" in
   start)
