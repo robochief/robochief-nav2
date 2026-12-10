@@ -5,7 +5,7 @@ Each human is an animated Gazebo actor (walk.dae) plus an invisible static colli
 Actors have no collisions in Gazebo 11, so the CPU lidar can't see them. gpu_ray would, but it
 reads -inf on Mesa/Intel here. This node moves each cylinder along the actor's own script, clocked
 by sim time, through gazebo_ros_state's /gazebo/set_entity_state.
-  world(sdf) -> sdf with the actors, the bodies and gazebo_ros_state added (used by the launch)
+  world(sdf, people) -> sdf with gazebo_ros_state and, if people, the actors and bodies (used by the launch)
   run as a node -> moves the bodies
 """
 import math
@@ -45,9 +45,9 @@ def pose_at(wps, t):
     return wps[-1][1][0], wps[-1][1][1], wps[-1][2]
 
 
-def world(sdf):
+def world(sdf, people=True):
     actors = ''
-    for name, pts in HUMANS.items():
+    for name, pts in (HUMANS.items() if people else []):
         w = ''.join(f'<waypoint><time>{t:.2f}</time><pose>{p[0]} {p[1]} 1.0 0 0 {y:.3f}</pose></waypoint>'
                     for t, p, y in waypoints(pts))
         actors += (
@@ -59,7 +59,7 @@ def world(sdf):
             f'<link name="link"><collision name="c"><pose>0 0 0.9 0 0 0</pose><geometry><cylinder>'
             f'<radius>{RADIUS}</radius><length>1.8</length></cylinder></geometry></collision></link></model>')
     state = ('<plugin name="gazebo_ros_state" filename="libgazebo_ros_state.so">'
-             '<ros><namespace>/gazebo</namespace></ros><update_rate>1.0</update_rate></plugin>')
+             '<ros><namespace>/gazebo</namespace></ros><update_rate>50.0</update_rate></plugin>')
     i = sdf.rindex('</world>')
     return sdf[:i] + actors + state + sdf[i:]
 

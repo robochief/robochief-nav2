@@ -25,8 +25,8 @@ colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
 ros2 launch robochief_nav2_bringup nav2.launch.py planner:=Spline      # Spline | Smac | ThetaStar
 # one sim robot on an FMS map, RViz "2D Goal Pose" sends goals (map:=, x:=, y:=, max_vel:=, planner:=)
 ROS_DOMAIN_ID=131 ROS_LOCALHOST_ONLY=1 ros2 launch robochief_nav2_bringup sim.launch.py   # + coverage: "Publish Point" corners, "2D Pose Estimate" start
-# RoboChief URDF in the Gazebo small warehouse with walking humans (lidar costmaps, AMCL on the SLAM map).
-# Needs robochief_gazebo (robochief_ws) and small_warehouse_world (sim_ws) sourced first. humans:= localization:=amcl|odom gui:=
+# RoboChief URDF in the Gazebo small warehouse with walking humans (lidar costmaps on the SLAM map, ground-truth pose as Vicon).
+# Needs robochief_gazebo (robochief_ws) and small_warehouse_world (sim_ws) sourced first. humans:= localization:=truth|amcl|odom gui:=
 ros2 launch robochief_nav2_bringup warehouse.launch.py
 # FMS fleet (robochief-fms, branch nav2-fleet): 6 namespaced sim robots on a racetrack map
 WAREHOUSE_AUTO=0 FMS_GRANT_AHEAD=12 NAV_MODE=nav2 N=6 V_MAX=5.0 \
