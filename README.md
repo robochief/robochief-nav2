@@ -16,7 +16,7 @@ sees it twice: keep one.
 | Package | Contents |
 |---|---|
 | `robochief_nav2_plugins` (git submodule: [robochief-nav2-plugins](https://gitlab.tu-dortmund.de/flw/robochief/robochief-nav2-plugins)) | **TrajectoryController**, **SplinePlanner**, **ViconLayer** (and the formations' SE2PathTracker). Their README documents the plugins and parameters. |
-| `robochief_nav2_bringup` | `nav2.yaml`, behaviour tree, `nav2.launch.py` (one robot), `robot.launch.py` (namespaced fleet robot), `map.launch.py` + `fms_map.py` (robochief-fms map → Nav2 map), `fake_base.py` (sim drive), sim harness (`sim_robot.py`, `compare.sh`, `plot_compare.py`), `fleet.rviz`, `sim.launch.py` + `sim.rviz` (one sim robot to drive by hand), `warehouse.launch.py` + `warehouse.yaml` + `humans.py` (Gazebo warehouse with walking humans). |
+| `robochief_nav2_bringup` | `nav2.yaml`, behaviour tree, `nav2.launch.py` (one robot), `robot.launch.py` (namespaced fleet robot), `map.launch.py` + `fms_map.py` (robochief-fms map → Nav2 map), `fake_base.py` (sim drive), sim harness (`sim_robot.py`, `compare.sh`, `plot_compare.py`), `fleet.rviz`, `sim.launch.py` + `sim.rviz` (one sim robot to drive by hand), `warehouse.launch.py` + `warehouse.yaml` + `humans.py` (Gazebo warehouse with walking humans), `lab.launch.py` + `lab.sh` + `lab_rviz.sh` (real robot in the Vicon lab). |
 
 ## Use
 
@@ -28,6 +28,10 @@ ROS_DOMAIN_ID=131 ROS_LOCALHOST_ONLY=1 ros2 launch robochief_nav2_bringup sim.la
 # RoboChief URDF in the Gazebo small warehouse with walking humans (lidar costmaps on the SLAM map, ground-truth pose as Vicon).
 # Needs robochief_gazebo (robochief_ws) and small_warehouse_world (sim_ws) sourced first. humans:= localization:=truth|amcl|odom gui:=
 ros2 launch robochief_nav2_bringup warehouse.launch.py
+# real robot in the Vicon lab (rc08, workspace ~/nav2_ws next to ~/ros2_ws with robochief-ros2-control rc08-nav and
+# robochief-navigation vicon-nav): control stack + Vicon obstacles + this stack, every Vicon object in the costmaps
+MAX_VEL=0.5 MAX_ACC=1.0 ~/nav2_ws/install/robochief_nav2_bringup/lib/robochief_nav2_bringup/lab.sh start|stop|status   # on rc08
+src/robochief_nav2_bringup/scripts/lab_rviz.sh                                                                    # on the PC
 # FMS fleet (robochief-fms, branch nav2-fleet): 6 namespaced sim robots on a racetrack map
 WAREHOUSE_AUTO=0 FMS_GRANT_AHEAD=12 NAV_MODE=nav2 N=6 V_MAX=5.0 \
   SPAWN="-9.0 -1.5;-9.0 0.0;-9.0 1.5;9.0 -1.5;9.0 0.0;9.0 1.5" ./run.sh --sim --broker localhost --map racetrack_4.yaml
