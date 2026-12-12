@@ -4,8 +4,11 @@ walking humans, driven by this Nav2 stack (SplinePlanner + TrajectoryController 
     source ~/Works/sim_ws/install/setup.bash && source ~/Works/robochief_ws/install/setup.bash
     source ~/Works/robochief_nav2_ws/install/setup.bash
     ros2 launch robochief_nav2_bringup warehouse.launch.py [humans:=true] [localization:=truth|amcl|odom] [gui:=false]
+                                                     [rear_camera:=d455|d435|d405|none] [dock:="x y yaw"|none]
 
-Goals: RViz "2D Goal Pose".
+Goals: RViz "2D Goal Pose". Docking: ros2 run robochief_nav2_bringup dock.py
+dock: a panel with an AprilTag at x y, facing yaw (models/dock). The robot's rear RealSense sees the tag,
+apriltag_ros gives TF camera -> dock_tag, config/docking.xml backs the robot up to it.
 localization: truth = map->odom from Gazebo ground truth (scripts/gazebo_truth.py), the stand-in for
 Vicon on the lab robots (default: the omni wheels slip in Gazebo and the odometry drifts by metres,
 more than AMCL recovers from); amcl = AMCL on /scan from the spawn pose; odom = static map->odom.
@@ -34,14 +37,29 @@ def setup(context):
         sdf = f.read()
     sys.path.insert(0, os.path.join(get_package_prefix('robochief_nav2_bringup'), 'lib', 'robochief_nav2_bringup'))
     import humans
+    sdf = humans.world(sdf, people)
+    camera, dock, docking = LC('rear_camera').perform(context), LC('dock').perform(context), []
+    if dock != 'none':
+        dx, dy, dyaw = dock.split()
+        models = os.path.join(share, 'models', 'dock')      # z 0.033: the warehouse's floor
+        with open(os.path.join(models, 'dock.sdf')) as f:
+            model = f.read().replace('DIR', models).replace('POSE', f'{dx} {dy} 0.033 0 0 {dyaw}')
+        i = sdf.rindex('</world>')
+        sdf = sdf[:i] + model + sdf[i:]
+        docking.append(Node(package='tf2_ros', executable='static_transform_publisher', name='dock_pose',
+                            arguments=['--x', dx, '--y', dy, '--yaw', dyaw, '--frame-id', 'map', '--child-frame-id', 'dock']))
+    if camera != 'none':
+        docking.append(Node(package='apriltag_ros', executable='apriltag_node', name='apriltag', output='screen',
+                            remappings=[('image_rect', '/camera/color/image_raw'), ('camera_info', '/camera/color/camera_info')],
+                            parameters=[os.path.join(share, 'config', 'apriltag.yaml'), {'use_sim_time': True}]))
     world = os.path.join(tempfile.gettempdir(), 'robochief_warehouse.world')
     with open(world, 'w') as f:
-        f.write(humans.world(sdf, people))
+        f.write(sdf)
     x, y, yaw = (float(LC(k).perform(context)) for k in ('x', 'y', 'yaw'))
     sim = {'use_sim_time': True}
     sim_robot = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(gz, 'launch', 'robochief_warehouse.launch.py')),
-        launch_arguments={'x': str(x), 'y': str(y), 'yaw': str(yaw), 'world': world,
+        launch_arguments={'x': str(x), 'y': str(y), 'yaw': str(yaw), 'world': world, 'rear_camera': camera,
                           'headless': 'False' if LC('gui').perform(context) == 'true' else 'True'}.items())
     loc = [Node(package='nav2_map_server', executable='map_server', name='map_server', output='screen',
                 parameters=[{'yaml_filename': os.path.join(gz, 'maps', 'warehouse.yaml')}, sim])]
@@ -71,7 +89,7 @@ def setup(context):
     # gzserver needs a few seconds for the warehouse and the controllers before TF exists.
     walk = [Node(package='robochief_nav2_bringup', executable='humans.py', output='screen')] \
         if people else []
-    return [sim_robot, rviz] + walk + [TimerAction(period=8.0, actions=loc + [nav])]
+    return [sim_robot, rviz] + walk + docking + [TimerAction(period=8.0, actions=loc + [nav])]
 
 
 def generate_launch_description():
@@ -82,5 +100,7 @@ def generate_launch_description():
         DeclareLaunchArgument('humans', default_value='true'),
         DeclareLaunchArgument('localization', default_value='truth', description='truth | amcl | odom'),
         DeclareLaunchArgument('planner', default_value='Spline'),
+        DeclareLaunchArgument('rear_camera', default_value='d455', description='d455 | d435 | d405 | none'),
+        DeclareLaunchArgument('dock', default_value='-6.55 1.2 0.0', description='dock pose "x y yaw" (map), or none'),
         DeclareLaunchArgument('gui', default_value='true', description='Gazebo client window'),
         OpaqueFunction(function=setup)])

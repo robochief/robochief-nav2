@@ -28,6 +28,9 @@ ROS_DOMAIN_ID=131 ROS_LOCALHOST_ONLY=1 ros2 launch robochief_nav2_bringup sim.la
 # RoboChief URDF in the Gazebo small warehouse with walking humans (lidar costmaps on the SLAM map, ground-truth pose as Vicon).
 # Needs robochief_gazebo (robochief_ws) and small_warehouse_world (sim_ws) sourced first. humans:= localization:=truth|amcl|odom gui:=
 ros2 launch robochief_nav2_bringup warehouse.launch.py
+# Docking in it: plan to 1 m in front of the dock, then Nav2's BackUp until the AprilTag is 0.10 m behind the rear edge
+# (config/docking.xml, robochief_docking_bt_nodes). rear_camera:=d455|d435|d405|none dock:="x y yaw"|none
+ros2 run robochief_nav2_bringup dock.py
 # real robot in the Vicon lab (rc08, workspace ~/nav2_ws next to ~/ros2_ws with robochief-ros2-control rc08-nav and
 # robochief-navigation vicon-nav): control stack + Vicon obstacles + this stack, every Vicon object in the costmaps
 MAX_VEL=0.5 MAX_ACC=1.0 ~/nav2_ws/install/robochief_nav2_bringup/lib/robochief_nav2_bringup/lab.sh start|stop|status   # on rc08

@@ -1,0 +1,10 @@
+# The dock's tag (models/dock), seen by the rear camera. Publishes TF <camera optical frame> -> dock_tag.
+/**:
+  ros__parameters:
+    image_transport: compressed   # raw (1.2 MB, subscribed best effort) lost more than half of the images
+    family: 36h11
+    size: 0.10
+    max_hamming: 0
+    detector: {threads: 2, decimate: 1.0, blur: 0.0, refine: true, sharpening: 0.25, debug: false}
+    pose_estimation_method: pnp
+    tag: {ids: [0], frames: [dock_tag], sizes: [0.10]}

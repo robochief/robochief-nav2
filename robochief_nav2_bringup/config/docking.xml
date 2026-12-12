@@ -1,0 +1,34 @@
+<!-- Docking, rear first. goal = the dock's pose: at the tag, yaw = the way the dock faces.
+     1. Plan and drive to the staging pose, `distance` in front of the dock, with the back to it
+        (plan/follow/retry as in navigate.xml).
+     2. Nav2's BackUp, straight back and slow, until the tag is 0.10 m behind the robot's rear edge.
+        Tag out of view, or backup_dist driven without reaching it: stop, then both steps once more.
+     This is the open-loop first version: BackUp doesn't steer, so the sideways and heading error at
+     the staging pose stays. A docking controller would take BackUp's place. -->
+<root main_tree_to_execute="MainTree">
+  <BehaviorTree ID="MainTree">
+    <RecoveryNode number_of_retries="2" name="Dock">
+      <Sequence name="StageThenBackUp">
+        <StagingPose goal="{goal}" distance="1.0" staging="{staging}"/>
+        <RecoveryNode number_of_retries="3" name="GoToStaging">
+          <Sequence name="PlanThenFollow">
+            <ComputePathToPose goal="{staging}" path="{path}" planner_id="Spline"/>
+            <FollowPath path="{path}" controller_id="FollowPath"/>
+          </Sequence>
+          <Wait wait_duration="1"/>
+        </RecoveryNode>
+        <Wait wait_duration="1"/>
+        <ReactiveFallback name="BackUntilDocked">
+          <TagWithin name="Docked" distance="0.10"/>
+          <ReactiveSequence name="BackWhileTagSeen">
+            <TagWithin name="TagInView" distance="3.0"/>
+            <ForceFailure>
+              <BackUp backup_dist="1.0" backup_speed="0.05" time_allowance="30"/>
+            </ForceFailure>
+          </ReactiveSequence>
+        </ReactiveFallback>
+      </Sequence>
+      <Wait wait_duration="1"/>
+    </RecoveryNode>
+  </BehaviorTree>
+</root>

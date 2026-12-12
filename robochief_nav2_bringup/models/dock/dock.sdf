@@ -1,0 +1,11 @@
+<!-- Dock: a grey panel with AprilTag 36h11 id 0 (0.10 m black edge, 0.125 m with the white margin).
+     Origin: on the floor below the tag's face, x = the way the dock faces. The tag's centre is at
+     0.17 m, the height of the rear camera (robochief.gazebo.xacro). warehouse.launch.py fills in where it is. -->
+<model name="dock"><static>true</static><pose>POSE</pose><link name="link">
+  <collision name="panel"><pose>-0.02 0 0.2 0 0 0</pose><geometry><box><size>0.038 0.4 0.4</size></box></geometry></collision>
+  <visual name="panel"><pose>-0.02 0 0.2 0 0 0</pose><geometry><box><size>0.038 0.4 0.4</size></box></geometry>
+    <material><ambient>0.35 0.35 0.4 1</ambient><diffuse>0.35 0.35 0.4 1</diffuse></material></visual>
+  <visual name="tag"><pose>0 0 0.17 0 1.5708 0</pose>
+    <geometry><plane><normal>0 0 1</normal><size>0.125 0.125</size></plane></geometry>
+    <material><script><uri>file://DIR</uri><name>RoboChief/DockTag</name></script></material></visual>
+</link></model>

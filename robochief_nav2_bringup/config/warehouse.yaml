@@ -3,6 +3,22 @@
 # from the robot's 2D lidar on /scan, in both costmaps. The planner routes around what the lidar
 # sees; the TrajectoryController swerves round what appears on its path (local costmap).
 # The drive (robochief_ros2_control omni_drive_controller) is on /cmd_vel and /odom, as on the robot.
+# Docking (docking.xml, dock.py): the nodes of navigate.xml and docking.xml; a list here replaces Nav2's default one.
+bt_navigator:
+  ros__parameters:
+    plugin_lib_names:
+      - nav2_compute_path_to_pose_action_bt_node
+      - nav2_follow_path_action_bt_node
+      - nav2_back_up_action_bt_node
+      - nav2_wait_action_bt_node
+      - nav2_recovery_node_bt_node
+      - nav2_pipeline_sequence_bt_node
+      - nav2_goal_updated_controller_bt_node
+      - robochief_docking_bt_nodes
+behavior_server:
+  ros__parameters:
+    simulate_ahead_time: 0.2      # s BackUp looks ahead for a collision; the default 2.0 refuses the dock itself
+
 global_costmap:
   global_costmap:
     ros__parameters:
@@ -26,6 +42,10 @@ global_costmap:
 local_costmap:
   local_costmap:
     ros__parameters:
+      # The bare body: only BackUp's collision check uses the footprint, and it has to get to 0.10 m from
+      # the dock. Planner and controller have their own clearances (nav2.yaml).
+      robot_radius: 0.22
+      footprint_padding: 0.0
       plugins: [static_layer, obstacle_layer, inflation_layer]
       static_layer:
         plugin: nav2_costmap_2d::StaticLayer
