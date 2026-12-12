@@ -1,7 +1,7 @@
 #!/bin/bash
 # Run ON the robot (rc08):  lab.sh start | stop | status
 # Control stack (robochief_ros2_control: drive, EKF, Vicon map->odom; no wp_follower) + this Nav2 stack (lab.launch.py).
-#   MAX_VEL=0.5 MAX_ACC=1.0 BAG=1 lab.sh start
+#   MAX_VEL=0.5 MAX_ACC=1.0 BAG=1 lab.sh start      (LAB_ARGS="fleet:=true max_offset:=0.25": FMS robot)
 # Same ROS env as the web UI (domain 108, no-SHM DDS profile). start ENERGIZES THE DRIVE (it holds still until a goal).
 # Don't run it next to ~/nav_stack.sh (the Python stack): stop that first.
 . /run/rc-webui-ros.sh 2>/dev/null
@@ -20,7 +20,7 @@ case "$1" in
       [ "$p" = "$$" ] || [ "$p" = "$PPID" ] || { echo "a stack is already running: $0 stop (or ~/nav_stack.sh stop)"; exit 1; }; done
     launch bringup robochief_ros2_control bringup.launch.py use_crazyflie_imu:=true use_rviz:=false vesc_transport:=serial \
       use_vicon:=true vicon_pose_topic:=/$ROBOT/vicon_pose use_wp_follower:=false
-    launch nav2 robochief_nav2_bringup lab.launch.py max_vel:=${MAX_VEL:-0.5} max_acc:=${MAX_ACC:-1.0}
+    launch nav2 robochief_nav2_bringup lab.launch.py max_vel:=${MAX_VEL:-0.5} max_acc:=${MAX_ACC:-1.0} $LAB_ARGS
     [ -n "$BAG" ] && setsid nohup ros2 bag record -a -x "(.*image.*|.*compressed.*|.*costmap.*)" \
       -o ~/bags/nav2_$(date +%Y%m%d_%H%M%S) > "$LOG/bag.log" 2>&1 &
     echo "starting; ~20 s until ready. logs: $LOG/*.log   check: $0 status" ;;

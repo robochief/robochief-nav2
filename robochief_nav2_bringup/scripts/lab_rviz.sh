@@ -1,5 +1,6 @@
 #!/bin/bash
 # RViz on THIS PC for lab.launch.py on the robot:  lab_rviz.sh   (ROBOT_IP=10.64.80.108 DOMAIN=108)
+# FMS_MAP=~/Works/robochief-fms/maps/lab_st.yaml also serves that FMS map as /map (map.launch.py, from here) for display.
 # The PC and rc08 are on different subnets, so DDS multicast discovery does not cross: unicast discovery profile
 # towards the robot (40 participant ports: every ROS process there is one) and this PC's own participants (16).
 ROBOT_IP=${ROBOT_IP:-10.64.80.108}; DOMAIN=${DOMAIN:-108}
@@ -17,5 +18,10 @@ XML=/tmp/fastdds_lab_unicast.xml
 } > "$XML"
 export ROS_DOMAIN_ID=$DOMAIN RMW_IMPLEMENTATION=rmw_fastrtps_cpp FASTRTPS_DEFAULT_PROFILES_FILE=$XML
 ros2 daemon stop >/dev/null 2>&1
+if [ -n "$FMS_MAP" ]; then
+  source "$(cd "$(dirname "$0")" && pwd)/../../../install/setup.bash" 2>/dev/null || source "$(ros2 pkg prefix robochief_nav2_bringup)/share/robochief_nav2_bringup/local_setup.bash"
+  ros2 launch robochief_nav2_bringup map.launch.py map:="$FMS_MAP" > /tmp/lab_fms_map.log 2>&1 & MAP=$!
+  trap 'kill $MAP 2>/dev/null' EXIT
+fi
 echo "export ROS_DOMAIN_ID=$DOMAIN RMW_IMPLEMENTATION=rmw_fastrtps_cpp FASTRTPS_DEFAULT_PROFILES_FILE=$XML  # for ros2 CLI here"
-exec rviz2 -d "$(cd "$(dirname "$0")" && pwd)/../config/lab.rviz" "$@"
+rviz2 -d "$(cd "$(dirname "$0")" && pwd)/../config/lab.rviz" "$@"
