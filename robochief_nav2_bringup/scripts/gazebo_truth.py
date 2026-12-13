@@ -2,16 +2,21 @@
 """map->odom from Gazebo ground truth, so map->base_link = the robot's true pose (map = Gazebo world).
 The sim's stand-in for Vicon: the omni wheels slip in Gazebo (anisotropic friction), and the wheel
 odometry drifts by metres over a few runs, more than AMCL recovers from.
-Needs gazebo_ros_state publishing /gazebo/model_states (warehouse.launch.py adds it to the world).
-    gazebo_truth.py [model name, default robochief]
+Reads /odom_gt (p3d plugin in robochief.gazebo.xacro). The true pose is paired with the odometry of the
+SAME stamp: paired with the newest one, a message late by d on a busy PC put the robot speed * d off
+(0.5-1 m, and the controller aborted with "tracking error").
 """
+import collections
 import math
 import sys
 
 import rclpy
 import tf2_ros
-from gazebo_msgs.msg import ModelStates
 from geometry_msgs.msg import TransformStamped
+from nav_msgs.msg import Odometry
+from rclpy.duration import Duration
+
+AHEAD = Duration(seconds=0.2)       # map->odom changes slowly: valid a bit longer, as AMCL does it
 
 
 def compose(a, b):
@@ -30,32 +35,33 @@ def yaw(q):
 
 
 def main():
-    model = sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('--') else 'robochief'
     rclpy.init()
     node = rclpy.create_node('gazebo_truth', parameter_overrides=[
         rclpy.parameter.Parameter('use_sim_time', value=True)])
     buf = tf2_ros.Buffer()
     tf2_ros.TransformListener(buf, node)
     pub = tf2_ros.TransformBroadcaster(node)
+    waiting = collections.deque(maxlen=25)      # true poses whose odometry hasn't arrived yet
 
-    def on_states(m):
-        if model not in m.name:
-            return
-        p = m.pose[m.name.index(model)]
-        try:
-            t = buf.lookup_transform('odom', 'base_link', rclpy.time.Time()).transform
-        except tf2_ros.TransformException:
-            return
-        x, y, th = compose((p.position.x, p.position.y, yaw(p.orientation)),
-                           inverse((t.translation.x, t.translation.y, yaw(t.rotation))))
-        out = TransformStamped()
-        out.header.stamp = node.get_clock().now().to_msg()
-        out.header.frame_id, out.child_frame_id = 'map', 'odom'
-        out.transform.translation.x, out.transform.translation.y = x, y
-        out.transform.rotation.z, out.transform.rotation.w = math.sin(th / 2), math.cos(th / 2)
-        pub.sendTransform(out)
+    def on_truth(m):
+        waiting.append(m)
+        while waiting:
+            stamp = rclpy.time.Time.from_msg(waiting[0].header.stamp)
+            try:
+                t = buf.lookup_transform('odom', 'base_link', stamp).transform
+            except tf2_ros.TransformException:
+                return
+            p = waiting.popleft().pose.pose
+            x, y, th = compose((p.position.x, p.position.y, yaw(p.orientation)),
+                               inverse((t.translation.x, t.translation.y, yaw(t.rotation))))
+            out = TransformStamped()
+            out.header.stamp = (stamp + AHEAD).to_msg()
+            out.header.frame_id, out.child_frame_id = 'map', 'odom'
+            out.transform.translation.x, out.transform.translation.y = x, y
+            out.transform.rotation.z, out.transform.rotation.w = math.sin(th / 2), math.cos(th / 2)
+            pub.sendTransform(out)
 
-    node.create_subscription(ModelStates, '/gazebo/model_states', on_states, 1)
+    node.create_subscription(Odometry, '/odom_gt', on_truth, 50)
     rclpy.spin(node)
 
 

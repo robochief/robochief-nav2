@@ -3,11 +3,13 @@
 
 Each human is an animated Gazebo actor (walk.dae) plus an invisible static collision cylinder.
 Actors have no collisions in Gazebo 11, so the CPU lidar can't see them. gpu_ray would, but it
-reads -inf on Mesa/Intel here. This node moves each cylinder along the actor's own script, clocked
-by sim time, through gazebo_ros_state's /gazebo/set_entity_state.
+reads -inf on Mesa/Intel here. This node keeps each cylinder on its actor: the actor's pose from
+/gazebo/model_states goes back through /gazebo/set_entity_state. (Not computed from the script: Gazebo
+moves actors on a spline through the waypoints, up to 1.9 m away from the straight line at constant speed.)
   world(sdf, people) -> sdf with gazebo_ros_state and, if people, the actors and bodies (used by the launch)
   run as a node -> moves the bodies
 """
+import itertools
 import math
 
 # Walking routes (map = Gazebo world frame), clear of the shelves on robochief_gazebo's map.
@@ -18,37 +20,31 @@ HUMANS = {
     'left_loop': [(-4.2, -8.5), (-4.2, 2.0), (-3.2, 2.0), (-3.2, -8.5)],
     'rack_walker': [(3.8, -8.5), (3.8, 0.5)],               # between the racks
 }
-SPEED, TURN_S, RADIUS = 1.0, 0.6, 0.25
+SPEED, TURN_S, RADIUS, STEP = 1.0, 0.6, 0.25, 0.5
+FLOOR = 0.033       # m, the warehouse's floor; walk.dae has its origin at the feet
 
 
 def waypoints(pts):
-    """[(t, (x, y), yaw)]: walk at SPEED, turn on the spot for TURN_S at every corner."""
+    """[(t, (x, y), yaw)]: walk at SPEED, turn on the spot for TURN_S at every corner. A waypoint about every
+    STEP m keeps Gazebo's spline on the line: with the corners only, people overshot them by up to 1.9 m."""
     loop = [pts[0], pts[1], pts[0]] if len(pts) == 2 else pts + pts[:1]
     out, t = [], 0.0
     for k, (a, b) in enumerate(zip(loop, loop[1:])):
         yaw = math.atan2(b[1] - a[1], b[0] - a[0])
         if k:
             t += TURN_S
-        out.append((t, a, yaw))
-        t += math.dist(a, b) / SPEED
-        out.append((t, b, yaw))
+        d = math.dist(a, b)
+        n = max(1, round(d / STEP))
+        out += [(t + i / n * d / SPEED, (a[0] + i / n * (b[0] - a[0]), a[1] + i / n * (b[1] - a[1])), yaw)
+                for i in range(n + 1)]
+        t += d / SPEED
     return out
-
-
-def pose_at(wps, t):
-    """Position and yaw at time t, looping like the actor script (linear between waypoints)."""
-    t %= wps[-1][0]
-    for (t0, p0, y0), (t1, p1, y1) in zip(wps, wps[1:]):
-        if t <= t1:
-            f = (t - t0) / (t1 - t0) if t1 > t0 else 1.0
-            return p0[0] + f * (p1[0] - p0[0]), p0[1] + f * (p1[1] - p0[1]), y1 if f > 0.5 else y0
-    return wps[-1][1][0], wps[-1][1][1], wps[-1][2]
 
 
 def world(sdf, people=True):
     actors = ''
     for name, pts in (HUMANS.items() if people else []):
-        w = ''.join(f'<waypoint><time>{t:.2f}</time><pose>{p[0]} {p[1]} 1.0 0 0 {y:.3f}</pose></waypoint>'
+        w = ''.join(f'<waypoint><time>{t:.2f}</time><pose>{p[0]} {p[1]} {FLOOR} 0 0 {y:.3f}</pose></waypoint>'
                     for t, p, y in waypoints(pts))
         actors += (
             f'<actor name="{name}"><skin><filename>walk.dae</filename></skin>'
@@ -66,33 +62,32 @@ def world(sdf, people=True):
 
 def main():
     import rclpy
-    from gazebo_msgs.msg import EntityState
+    from gazebo_msgs.msg import EntityState, ModelStates
     from gazebo_msgs.srv import SetEntityState
     rclpy.init()
-    node = rclpy.create_node('humans', parameter_overrides=[
-        rclpy.parameter.Parameter('use_sim_time', value=True)])
+    node = rclpy.create_node('humans')
     cli = node.create_client(SetEntityState, '/gazebo/set_entity_state')
     cli.wait_for_service()
-    wps = {n: waypoints(p) for n, p in HUMANS.items()}
 
-    def tick():
-        t = node.get_clock().now().nanoseconds * 1e-9
-        for name, w in wps.items():
-            x, y, yaw = pose_at(w, t)
-            s = EntityState(name=f'body_{name}', reference_frame='world')
-            s.pose.position.x, s.pose.position.y = x, y
-            s.pose.orientation.z, s.pose.orientation.w = math.sin(yaw / 2), math.cos(yaw / 2)
-            cli.call_async(SetEntityState.Request(state=s))
+    count = itertools.count()
 
-    node.create_timer(0.05, tick)
+    def follow(msg):
+        if next(count) % 2:         # 25 of the 50 Hz: 4 cm at walking speed, half the CPU
+            return
+        for name, pose in zip(msg.name, msg.pose):
+            if name in HUMANS:
+                s = EntityState(name=f'body_{name}', reference_frame='world')
+                s.pose.position.x, s.pose.position.y = pose.position.x, pose.position.y
+                cli.call_async(SetEntityState.Request(state=s))
+
+    node.create_subscription(ModelStates, '/gazebo/model_states', follow, 1)
     rclpy.spin(node)
 
 
 if __name__ == '__main__':
     w = waypoints([(0, 0), (2, 0)])
-    assert [round(t, 2) for t, _, _ in w] == [0, 2, 2.6, 4.6]
-    assert pose_at(w, 1.0)[:2] == (1.0, 0.0) and abs(pose_at(w, 3.6)[0] - 1.0) < 1e-9
-    assert abs(pose_at(w, 4.6 + 1.0)[0] - 1.0) < 1e-9          # loops
+    assert [round(t, 2) for t, _, _ in w] == [0, .5, 1, 1.5, 2, 2.6, 3.1, 3.6, 4.1, 4.6]
+    assert w[2][1] == (1.0, 0.0) and w[7][1] == (1.0, 0.0)
     import sys
     if '--test' not in sys.argv:
         main()
