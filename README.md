@@ -17,6 +17,24 @@ sees it twice: keep one.
 |---|---|
 | `robochief_nav2_plugins` (git submodule: [robochief-nav2-plugins](https://gitlab.tu-dortmund.de/flw/robochief/robochief-nav2-plugins)) | **TrajectoryController**, **SplinePlanner**, **ViconLayer** (and the formations' SE2PathTracker). Their README documents the plugins and parameters. |
 | `robochief_nav2_bringup` | `nav2.yaml`, behaviour tree, `nav2.launch.py` (one robot), `robot.launch.py` (namespaced fleet robot), `map.launch.py` + `fms_map.py` (robochief-fms map → Nav2 map), `fake_base.py` (sim drive), sim harness (`sim_robot.py`, `compare.sh`, `plot_compare.py`), `fleet.rviz`, `sim.launch.py` + `sim.rviz` (one sim robot to drive by hand), `warehouse.launch.py` + `warehouse.yaml` + `humans.py` (Gazebo warehouse with walking humans), `lab.launch.py` + `lab.sh` + `lab_rviz.sh` (real robot in the Vicon lab). |
+| `robochief_nav2_rviz` | RViz panel "Navigation": Nav2's own (status, ETA, pause / reset, waypoints) plus a **Dock** button (the goal of `dock.py`; needs TF frame `dock`). In `warehouse.rviz` and `lab.rviz`. PC only: on a robot without RViz build with `--packages-skip robochief_nav2_rviz`. |
+
+## Demo
+
+`ros2 launch robochief_nav2_bringup warehouse.launch.py show_bt:=true` (Gazebo, see [Use](#use)).
+
+**Docking** (the Dock button, 2x speed): drive to 1 m in front of the dock, then back up until the AprilTag is 10 cm behind
+the robot. Right: the behaviour tree viewer, running node in blue.
+
+![Docking with the behaviour tree viewer](docs/docking.gif)
+
+**Waypoints** (1.5x speed): set with the "Nav2 Goal" tool, then "Start Nav Through Poses" in the Navigation panel.
+
+![Waypoints from the RViz panel](docs/waypoints.gif)
+
+| RViz with the Navigation panel | Behaviour tree viewer |
+|---|---|
+| ![RViz](docs/rviz.png) | ![Behaviour tree viewer](docs/bt_viewer.png) |
 
 ## Use
 
@@ -25,12 +43,17 @@ colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
 ros2 launch robochief_nav2_bringup nav2.launch.py planner:=Spline      # Spline | Smac | ThetaStar
 # one sim robot on an FMS map, RViz "2D Goal Pose" sends goals (map:=, x:=, y:=, max_vel:=, planner:=)
 ROS_DOMAIN_ID=131 ROS_LOCALHOST_ONLY=1 ros2 launch robochief_nav2_bringup sim.launch.py   # + coverage: "Publish Point" corners, "2D Pose Estimate" start
-# RoboChief URDF in the Gazebo small warehouse with walking humans (lidar costmaps on the SLAM map, ground-truth pose as Vicon).
-# Needs robochief_gazebo (robochief_ws) and small_warehouse_world (sim_ws) sourced first. humans:= localization:=truth|amcl|odom gui:=
+# RoboChief URDF in the Gazebo small warehouse, humans:=true adds walking people (lidar costmaps on the SLAM map, ground-truth pose as Vicon).
+# Needs robochief_gazebo (robochief_ws) and small_warehouse_world (sim_ws) sourced first. localization:=truth|amcl|odom gui:=
 ros2 launch robochief_nav2_bringup warehouse.launch.py
 # Docking in it: plan to 1 m in front of the dock, then Nav2's BackUp until the AprilTag is 0.10 m behind the rear edge
 # (config/docking.xml, robochief_docking_bt_nodes). rear_camera:=d455|d435|d405|none dock:="x y yaw"|none
-ros2 run robochief_nav2_bringup dock.py
+ros2 run robochief_nav2_bringup dock.py      # or the Dock button in RViz
+# Waypoints in RViz: "Waypoint / Nav Through Poses Mode", set each with the "Nav2 Goal" tool, then "Start Nav Through Poses"
+# (no stops, only the last heading counts) or "Start Waypoint Following" (stops at each, with its heading)
+# Behaviour tree live in the browser (port 8099), active node highlighted: show_bt:=true on nav2 / warehouse / lab.launch.py
+# (rc08: LAB_ARGS="show_bt:=true" lab.sh start, then http://<robot>:8099), or on any PC in the same ROS domain:
+ros2 run robochief_nav2_bringup bt_viewer.py
 # real robot in the Vicon lab (rc08, workspace ~/nav2_ws next to ~/ros2_ws with robochief-ros2-control rc08-nav and
 # robochief-navigation vicon-nav): control stack + Vicon obstacles + this stack, every Vicon object in the costmaps
 MAX_VEL=0.5 MAX_ACC=1.0 ~/nav2_ws/install/robochief_nav2_bringup/lib/robochief_nav2_bringup/lab.sh start|stop|status   # on rc08

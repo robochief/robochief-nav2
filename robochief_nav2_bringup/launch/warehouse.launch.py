@@ -1,12 +1,12 @@
 """RoboChief (URDF, gazebo_ros2_control omni drive, 2D lidar) in the Gazebo small warehouse with
-walking humans, driven by this Nav2 stack (SplinePlanner + TrajectoryController with swerve), RViz.
+walking humans (humans:=true, default off), driven by this Nav2 stack (SplinePlanner + TrajectoryController with swerve), RViz.
 
     source ~/Works/sim_ws/install/setup.bash && source ~/Works/robochief_ws/install/setup.bash
     source ~/Works/robochief_nav2_ws/install/setup.bash
-    ros2 launch robochief_nav2_bringup warehouse.launch.py [humans:=true] [localization:=truth|amcl|odom] [gui:=false]
-                                                     [rear_camera:=d455|d435|d405|none] [dock:="x y yaw"|none]
+    ros2 launch robochief_nav2_bringup warehouse.launch.py [humans:=true|false] [localization:=truth|amcl|odom] [gui:=false]
+                                                     [show_bt:=true] [rear_camera:=d455|d435|d405|none] [dock:="x y yaw"|none]
 
-Goals: RViz "2D Goal Pose". Docking: ros2 run robochief_nav2_bringup dock.py
+Goals, waypoints, docking: RViz "Nav2 Goal" and the Navigation panel (or ros2 run robochief_nav2_bringup dock.py)
 dock: a panel with an AprilTag at x y, facing yaw (models/dock). The robot's rear RealSense sees the tag,
 apriltag_ros gives TF camera -> dock_tag, config/docking.xml backs the robot up to it.
 localization: truth = map->odom from Gazebo ground truth (scripts/gazebo_truth.py), the stand-in for
@@ -82,7 +82,7 @@ def setup(context):
                     parameters=[{'autostart': True, 'node_names': managed}, sim]))
     nav = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(share, 'launch', 'nav2.launch.py')),
-        launch_arguments={'use_sim_time': 'true', 'planner': LC('planner'),
+        launch_arguments={'use_sim_time': 'true', 'planner': LC('planner'), 'show_bt': LC('show_bt'),
                           'params_extra': os.path.join(share, 'config', 'warehouse.yaml')}.items())
     rviz = Node(package='rviz2', executable='rviz2', arguments=['-d', os.path.join(share, 'config', 'warehouse.rviz')],
                 parameters=[sim], output='log')
@@ -97,10 +97,11 @@ def generate_launch_description():
         DeclareLaunchArgument('x', default_value='0.0'),
         DeclareLaunchArgument('y', default_value='0.0'),
         DeclareLaunchArgument('yaw', default_value='0.0'),
-        DeclareLaunchArgument('humans', default_value='true'),
+        DeclareLaunchArgument('humans', default_value='false', description='walking people'),
         DeclareLaunchArgument('localization', default_value='truth', description='truth | amcl | odom'),
         DeclareLaunchArgument('planner', default_value='Spline'),
         DeclareLaunchArgument('rear_camera', default_value='d455', description='d455 | d435 | d405 | none'),
         DeclareLaunchArgument('dock', default_value='-6.55 1.2 0.0', description='dock pose "x y yaw" (map), or none'),
+        DeclareLaunchArgument('show_bt', default_value='false', description='behaviour tree in the browser, port 8099'),
         DeclareLaunchArgument('gui', default_value='true', description='Gazebo client window'),
         OpaqueFunction(function=setup)])

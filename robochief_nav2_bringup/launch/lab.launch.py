@@ -13,7 +13,7 @@ This launch:
 - nav2.launch.py (SplinePlanner + TrajectoryController with swerve), limits from max_vel / max_acc.
 - coverage_server: RViz Publish Point corners + 2D Pose Estimate start -> boustrophedon coverage.
 FMS (robochief-fms nav2 mode): fleet:=true max_offset:=0.25 map:=<the FMS map.yaml>, nav2_relay.py <robot> <broker> /follow_path.
-Goals: RViz 2D Goal Pose (/goal_pose) or NavigateToPose. Needs $ROBOT (default rc08).
+Goals: RViz "Nav2 Goal" + Navigation panel, /goal_pose or NavigateToPose. Needs $ROBOT (default rc08).
 """
 import os
 import tempfile
@@ -65,7 +65,7 @@ def setup(context):
                           'spacing': float(LC('spacing').perform(context))}]),
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(os.path.join(share, 'launch', 'nav2.launch.py')),
-            launch_arguments={'planner': LC('planner'), 'params_extra': limits}.items()),
+            launch_arguments={'planner': LC('planner'), 'params_extra': limits, 'show_bt': LC('show_bt')}.items()),
     ]
 
 
@@ -81,4 +81,5 @@ def generate_launch_description():
         DeclareLaunchArgument('map', default_value='',
                               description='FMS map.yaml: its walls go in the costmaps (static layer, /map served here)'),
         DeclareLaunchArgument('spacing', default_value='0.6', description='coverage lane spacing (m)'),
+        DeclareLaunchArgument('show_bt', default_value='false', description='behaviour tree in the browser, port 8099'),
         OpaqueFunction(function=setup)])

@@ -15,9 +15,9 @@
             <ComputePathToPose goal="{staging}" path="{path}" planner_id="Spline"/>
             <FollowPath path="{path}" controller_id="FollowPath"/>
           </Sequence>
-          <Wait wait_duration="1"/>
+          <Wait name="WaitToReplan" wait_duration="1"/>
         </RecoveryNode>
-        <Wait wait_duration="1"/>
+        <Wait name="SettleAtStaging" wait_duration="1"/>
         <ReactiveFallback name="BackUntilDocked">
           <TagWithin name="Docked" distance="0.10"/>
           <ReactiveSequence name="BackWhileTagSeen">
@@ -28,7 +28,7 @@
           </ReactiveSequence>
         </ReactiveFallback>
       </Sequence>
-      <Wait wait_duration="1"/>
+      <Wait name="WaitToRedock" wait_duration="1"/>
     </RecoveryNode>
   </BehaviorTree>
 </root>

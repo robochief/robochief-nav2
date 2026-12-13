@@ -10,7 +10,7 @@
         </GoalUpdatedController>
         <FollowPath path="{path}" controller_id="FollowPath"/>
       </PipelineSequence>
-      <Wait wait_duration="1"/>
+      <Wait name="WaitBeforeRetry" wait_duration="1"/>
     </RecoveryNode>
   </BehaviorTree>
 </root>

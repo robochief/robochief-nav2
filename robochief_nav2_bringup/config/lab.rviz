@@ -3,6 +3,8 @@ Panels:
   Name: Displays
 - Class: rviz_common/Tool Properties
   Name: Tool Properties
+- Class: robochief_nav2_rviz/Navigation
+  Name: Navigation
 Visualization Manager:
   Class: ''
   Displays:
@@ -112,6 +114,12 @@ Visualization Manager:
     Topic:
       Value: /coverage_path
       Durability Policy: Transient Local
+  - Class: rviz_default_plugins/MarkerArray
+    Name: Waypoints
+    Enabled: true
+    Topic:
+      Value: /waypoints
+      Durability Policy: Transient Local
   Enabled: true
   Global Options:
     Fixed Frame: map
@@ -120,9 +128,7 @@ Visualization Manager:
   Tools:
   - Class: rviz_default_plugins/MoveCamera
   - Class: rviz_default_plugins/Select
-  - Class: rviz_default_plugins/SetGoal
-    Topic:
-      Value: /goal_pose
+  - Class: nav2_rviz_plugins/GoalTool
   - Class: rviz_default_plugins/Measure
   - Class: rviz_default_plugins/PublishPoint
     Topic:

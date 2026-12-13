@@ -1,0 +1,19 @@
+<!-- navigate.xml for a list of waypoints: one path through all of them, driven without stopping.
+     Waypoints come off the list when the robot is within `radius`, so a retry goes on to those that are
+     left. Their headings are not used (the robot faces along the path), only the last one's. -->
+<root main_tree_to_execute="MainTree">
+  <BehaviorTree ID="MainTree">
+    <RecoveryNode number_of_retries="3" name="NavigateThroughPoses">
+      <PipelineSequence name="PlanThroughThenFollow">
+        <ForceSuccess>
+          <RemovePassedGoals input_goals="{goals}" output_goals="{goals}" radius="0.5"/>
+        </ForceSuccess>
+        <NewGoals goals="{goals}">
+          <ComputePathThroughPoses goals="{goals}" path="{path}" planner_id="PLANNER"/>
+        </NewGoals>
+        <FollowPath path="{path}" controller_id="FollowPath"/>
+      </PipelineSequence>
+      <Wait name="WaitBeforeRetry" wait_duration="1"/>
+    </RecoveryNode>
+  </BehaviorTree>
+</root>

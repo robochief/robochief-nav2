@@ -1,0 +1,5 @@
+<library path="robochief_nav2_rviz">
+  <class name="robochief_nav2_rviz/Navigation" type="robochief_nav2_rviz::Panel" base_class_type="rviz_common::Panel">
+    <description>Nav2's panel (status, pause / reset, waypoints) plus a Dock button.</description>
+  </class>
+</library>

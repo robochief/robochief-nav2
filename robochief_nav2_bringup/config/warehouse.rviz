@@ -10,6 +10,8 @@ Panels:
     Expanded: ~
     Name: Tool Properties
     Splitter Ratio: 0.5
+  - Class: robochief_nav2_rviz/Navigation
+    Name: Navigation
 Visualization Manager:
   Class: ""
   Displays:
@@ -289,6 +291,18 @@ Visualization Manager:
         Reliability Policy: Reliable
         Value: /odom
       Value: true
+    - Class: rviz_default_plugins/MarkerArray
+      Enabled: true
+      Name: Waypoints
+      Namespaces:
+        "": true
+      Topic:
+        Depth: 1
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /waypoints
+      Value: true
     - Class: rviz_default_plugins/Image
       Enabled: true
       Max Value: 1
@@ -318,8 +332,6 @@ Visualization Manager:
           Value: true
         dock:
           Value: true
-        dock_tag:
-          Value: true
         laser_link:
           Value: true
         map:
@@ -346,8 +358,7 @@ Visualization Manager:
               camera_link:
                 camera_color_frame:
                   camera_color_optical_frame:
-                    dock_tag:
-                      {}
+                    {}
               laser_link:
                 {}
               wheel_1_link:
@@ -380,13 +391,7 @@ Visualization Manager:
   Tools:
     - Class: rviz_default_plugins/MoveCamera
     - Class: rviz_default_plugins/Select
-    - Class: rviz_default_plugins/SetGoal
-      Topic:
-        Depth: 5
-        Durability Policy: Volatile
-        History Policy: Keep Last
-        Reliability Policy: Reliable
-        Value: /goal_pose
+    - Class: nav2_rviz_plugins/GoalTool
     - Class: rviz_default_plugins/SetInitialPose
       Covariance x: 0.25
       Covariance y: 0.25
@@ -403,7 +408,7 @@ Visualization Manager:
   Value: true
   Views:
     Current:
-      Angle: 0
+      Angle: 1.5649998188018799
       Class: rviz_default_plugins/TopDownOrtho
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.05999999865889549
@@ -413,11 +418,11 @@ Visualization Manager:
       Invert Z Axis: false
       Name: Current View
       Near Clip Distance: 0.009999999776482582
-      Scale: 94.08660888671875
+      Scale: 65.49659729003906
       Target Frame: <Fixed Frame>
       Value: TopDownOrtho (rviz_default_plugins)
-      X: 0
-      Y: -0.5
+      X: 0.10694043338298798
+      Y: 0.15080897510051727
     Saved: ~
 Window Geometry:
   Displays:
@@ -425,7 +430,9 @@ Window Geometry:
   Height: 1043
   Hide Left Dock: false
   Hide Right Dock: false
-  QMainWindow State: 000000ff00000000fd000000010000000000000450000003b9fc0200000003fb000000420052006500610072002000630061006d00650072006100200028006d006f0075006e007400650064002000750070007300690064006500200064006f0077006e0029010000003d000002880000002800fffffffb000000100044006900730070006c00610079007301000002cb000000c9000000c900fffffffb0000001e0054006f006f006c002000500072006f0070006500720074006900650073010000039a0000005c0000005c00ffffff0000056c000003b900000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
+  Navigation:
+    collapsed: false
+  QMainWindow State: 000000ff00000000fd00000001000000000000020f000003b9fc0200000004fb000000420052006500610072002000630061006d00650072006100200028006d006f0075006e007400650064002000750070007300690064006500200064006f0077006e0029010000003d0000012a0000002800fffffffb000000100044006900730070006c006100790073010000016d000000c9000000c900fffffffb0000001e0054006f006f006c002000500072006f0070006500720074006900650073010000023c0000005c0000005c00fffffffb00000014004e0061007600690067006100740069006f006e010000029e000001580000015800ffffff000007ad000003b900000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
   Rear camera (mounted upside down):
     collapsed: false
   Tool Properties:
