@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright 2026 TU Dortmund University
+# SPDX-License-Identifier: Apache-2.0
 """Send the robot to the dock: NavigateToPose with the docking behaviour tree (config/docking.xml).
 The dock's pose is TF map -> dock (warehouse.launch.py dock:=), or given: at the tag, yaw = the way it faces.
 

@@ -1,3 +1,6 @@
+// Copyright 2026 TU Dortmund University
+// SPDX-License-Identifier: Apache-2.0
+
 // Nav2's own RViz panel (status, ETA, pause / reset, waypoints) plus a Dock button: the goal of
 // robochief_nav2_bringup's dock.py, NavigateToPose to TF frame `dock` with config/docking.xml.
 #include <cstdint>
@@ -92,7 +95,7 @@ private:
   {
     Navigate::Goal goal;
     if (!dock_pose(goal.pose)) {return;}
-    // ponytail: bt_navigator opens this path on ITS machine: RViz on another PC needs the same workspace path there
+    // bt_navigator opens this path on ITS machine: RViz on another PC needs the same workspace path there
     goal.behavior_tree = ament_index_cpp::get_package_share_directory("robochief_nav2_bringup") + "/config/docking.xml";
     rclcpp_action::Client<Navigate>::SendGoalOptions options;
     options.goal_response_callback = [this](auto handle) {

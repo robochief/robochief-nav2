@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright 2026 TU Dortmund University
+# SPDX-License-Identifier: Apache-2.0
 """Sim kiwi base for one namespaced robot: integrates `cmd_vel` (body vx, vy, wz) through a
 first-order lag (tau 0.25 s = the TrajectoryController accel_ff_tau the robots were tuned with;
 0.15 made the feedforward overshoot by 0.1 s x speed, 0.5 m at 5 m/s) with acceleration limits, publishes `odom` (world pose, as Vicon would give it)

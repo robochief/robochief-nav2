@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright 2026 TU Dortmund University
+# SPDX-License-Identifier: Apache-2.0
 """Walking humans for the Gazebo warehouse (warehouse.launch.py).
 
 Each human is an animated Gazebo actor (walk.dae) plus an invisible static collision cylinder.

@@ -1,6 +1,6 @@
-# Nav2 with the robochief plugins: SplinePlanner (planner), TrajectoryController (controller),
-# ViconLayer + inflation (both costmaps). Limits/gains = wp_follower's; clearances = grid_planner's
-# (0.445 route) and vfh_avoid's (0.37 stop). Arena = robochief-ros2-control config/arena.yaml.
+# Nav2 with the RoboChief plugins: SplinePlanner (planner), TrajectoryController (controller),
+# ViconLayer + inflation (both costmaps). Clearances from the robot centre: 0.445 m when routing,
+# 0.37 m when stopping for an obstacle.
 bt_navigator:
   ros__parameters:
     global_frame: map
@@ -63,9 +63,9 @@ controller_server:
       required_movement_radius: 0.1
       movement_time_allowance: 15.0   # > block_timeout: the controller itself reports blocking
     goal_checker:     # Stopped: SimpleGoalChecker passed while still turning, and the robot then
-                      # coasted 0.12 rad past the FMS's 0.15 rad check (racetrack, 2026-12-09)
+                      # coasted 0.12 rad past the goal
       plugin: nav2_controller::StoppedGoalChecker
-      xy_goal_tolerance: 0.05          # wp_follower goal_tolerance_pos
+      xy_goal_tolerance: 0.05
       yaw_goal_tolerance: 0.1
       stateful: true
       trans_stopped_velocity: 0.05

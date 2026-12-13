@@ -2,9 +2,9 @@
 <package format="3">
   <name>robochief_nav2_bringup</name>
   <version>0.1.0</version>
-  <description>Nav2 bringup for robochief with robochief_nav2_plugins's plugins, plus a sim harness.</description>
-  <maintainer email="aaron@todo.todo">aaron</maintainer>
-  <license>BSD-3-Clause</license>
+  <description>Nav2 bringup for RoboChief with the robochief_nav2_plugins: configuration, behaviour trees, docking and simulation.</description>
+  <maintainer email="aaron.xavier@tu-dortmund.de">Aaron Xavier</maintainer>
+  <license>Apache-2.0</license>
   <buildtool_depend>ament_cmake</buildtool_depend>
   <exec_depend>robochief_nav2_plugins</exec_depend>
   <exec_depend>nav2_planner</exec_depend>
@@ -19,5 +19,8 @@
   <exec_depend>rviz2</exec_depend>
   <exec_depend>nav2_common</exec_depend>
   <exec_depend>apriltag_ros</exec_depend>
+  <exec_depend>nav2_amcl</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <exec_depend>robochief_gazebo</exec_depend>
   <export><build_type>ament_cmake</build_type></export>
 </package>

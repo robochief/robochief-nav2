@@ -1,10 +1,10 @@
-# Overrides of nav2.yaml for a robot in an FMS fleet (robot.launch.py, namespaced): the costmaps
-# take the walls from the shared map_server (/map, from the FMS map via fms_map.py), not a fixed
-# arena box, so the SplinePlanner can plan on it too. Other robots are kept apart by the FMS's
-# traffic reservations; ViconLayer is left out until robots see each other (see README).
+# Overrides of nav2.yaml for a robot in a fleet (robot.launch.py, namespaced): the costmaps
+# take the walls from the shared map_server (/map, from a grid map via grid_map.py), not a fixed
+# arena box, so the SplinePlanner can plan on it too. Other robots are kept apart by the fleet manager's
+# traffic reservations; ViconLayer is left out until robots see each other.
 # Fleet robots strafe at a fixed heading (0 or 180 deg, the nearer at each plan's start) instead of
 # facing along the path, so the heading doesn't sway on long runs; the goal pose's yaw is then not
-# checked (an FMS node theta other than 0/180 is not reached).
+# checked (a fleet node theta other than 0/180 is not reached).
 controller_server:
   ros__parameters:
     goal_checker:

@@ -1,3 +1,3 @@
 [submodule "robochief_nav2_plugins"]
 	path = robochief_nav2_plugins
-	url = git@gitlab.tu-dortmund.de:flw/robochief/robochief-nav2-plugins.git
+	url = ../robochief-nav2-plugins.git

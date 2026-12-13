@@ -1,5 +1,8 @@
-"""Nav2 with the robochief plugins. planner:=Spline|Smac|ThetaStar. Needs TF map->base_link and
-/vicon_obstacles (robochief_navigation vicon_obstacles.py, or sim_robot.py).
+# Copyright 2026 TU Dortmund University
+# SPDX-License-Identifier: Apache-2.0
+"""Nav2 with the RoboChief plugins. planner:=Spline|Smac|ThetaStar. Needs TF map->base_link and
+an obstacle source: by default a PointCloud2 on /vicon_obstacles (ViconLayer), with
+params_extra:=config/warehouse.yaml a static /map and a 2D lidar on /scan.
 params_extra:= a yaml over nav2.yaml (e.g. warehouse.yaml)."""
 import glob
 import os

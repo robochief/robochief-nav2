@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
+# Copyright 2026 TU Dortmund University
+# SPDX-License-Identifier: Apache-2.0
 """Live view of the running behaviour tree in a browser: the active node is filled, the way to it
 outlined, and every node keeps the colour of its last result.
 
     ros2 run robochief_nav2_bringup bt_viewer.py [--port 8099] [--no-browser] [tree.xml ...]
-    show_bt:=true on nav2 / warehouse / lab.launch.py
+    show_bt:=true on nav2 / warehouse.launch.py
 
 Reads only /behavior_tree_log, which bt_navigator publishes anyway, so it can run on the robot or on any
 PC in the same ROS domain. The log has node names but not the tree they belong to: the tree is the first

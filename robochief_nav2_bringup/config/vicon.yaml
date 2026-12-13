@@ -1,6 +1,6 @@
 # Overlay (robot.launch.py vicon:=true): the robot's local costmap also marks the Vicon objects
-# from its own cloud, <ns>/vicon_obstacles (vicon_obstacles.py with robot_name = this robot, so it
-# leaves itself out; other robots are in it). The TrajectoryController swerves round them; the
+# from its own cloud, <ns>/vicon_obstacles (a PointCloud2 of every tracked object
+# except this robot). The TrajectoryController swerves round them; the
 # planner (global costmap) does not see them. Needs a publisher: with no cloud the layer is not
 # current and the controller waits.
 local_costmap:

@@ -1,9 +1,11 @@
-"""One sim robot to try by hand: FMS map as /map, Nav2 in /<name> with fake_base.py, and RViz
+# Copyright 2026 TU Dortmund University
+# SPDX-License-Identifier: Apache-2.0
+"""One sim robot to try by hand, no Gazebo: grid map (maps/racetrack_grid.yaml) as /map, Nav2 in /<name> with fake_base.py, and RViz
 whose "2D Goal Pose" sends NavigateToPose goals (SplinePlanner -> TrajectoryController).
 Coverage: "Publish Point" clicks build a polygon, "2D Pose Estimate" sets the start pose and heading
 and starts the coverage_server (boustrophedon lanes along that heading).
 
-    ros2 launch robochief_nav2_bringup sim.launch.py map:=~/Works/robochief-fms/maps/racetrack_4.yaml
+    ros2 launch robochief_nav2_bringup sim.launch.py [map:=<grid map.yaml>]
 """
 import os
 
@@ -22,7 +24,7 @@ def generate_launch_description():
     launch = lambda f, **a: IncludeLaunchDescription(  # noqa: E731
         PythonLaunchDescriptionSource(os.path.join(share, 'launch', f)), launch_arguments=a.items())
     return LaunchDescription([
-        DeclareLaunchArgument('map', default_value=os.path.expanduser('~/Works/robochief-fms/maps/racetrack_4.yaml')),
+        DeclareLaunchArgument('map', default_value=os.path.join(share, 'maps', 'racetrack_grid.yaml')),
         DeclareLaunchArgument('x', default_value='-7.5'),
         DeclareLaunchArgument('y', default_value='0.0'),
         DeclareLaunchArgument('yaw', default_value='0.0'),

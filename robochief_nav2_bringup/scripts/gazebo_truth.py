@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright 2026 TU Dortmund University
+# SPDX-License-Identifier: Apache-2.0
 """map->odom from Gazebo ground truth, so map->base_link = the robot's true pose (map = Gazebo world).
 The sim's stand-in for Vicon: the omni wheels slip in Gazebo (anisotropic friction), and the wheel
 odometry drifts by metres over a few runs, more than AMCL recovers from.

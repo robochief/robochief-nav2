@@ -1,8 +1,10 @@
-"""One robot of an FMS fleet, namespaced /<name>: Nav2 (planner, controller, behaviours, BT) with
+# Copyright 2026 TU Dortmund University
+# SPDX-License-Identifier: Apache-2.0
+"""One robot of a fleet, namespaced /<name>: Nav2 (planner, controller, behaviours, BT) with
 nav2.yaml + fleet.yaml, TF on /<name>/tf; sim:=true adds fake_base.py at (x, y, yaw).
-max_offset:= limits the controller's swerve (fleet: half an FMS grid cell); vicon:=true adds the
+max_offset:= limits the controller's swerve (fleet: half a grid cell); vicon:=true adds the
 robot's own Vicon cloud (<name>/vicon_obstacles) to its local costmap (vicon.yaml).
-The FMS drives it through FollowPath (robochief-fms nav2_relay.py); NavigateToPose plans on /map.
+A fleet manager can drive it through FollowPath; NavigateToPose plans on /map.
 
     ros2 launch robochief_nav2_bringup robot.launch.py name:=sim01 sim:=true x:=0 y:=-3.5 max_vel:=0.8
 """

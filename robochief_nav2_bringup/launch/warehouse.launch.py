@@ -1,8 +1,8 @@
+# Copyright 2026 TU Dortmund University
+# SPDX-License-Identifier: Apache-2.0
 """RoboChief (URDF, gazebo_ros2_control omni drive, 2D lidar) in the Gazebo small warehouse with
 walking humans (humans:=true, default off), driven by this Nav2 stack (SplinePlanner + TrajectoryController with swerve), RViz.
 
-    source ~/Works/sim_ws/install/setup.bash && source ~/Works/robochief_ws/install/setup.bash
-    source ~/Works/robochief_nav2_ws/install/setup.bash
     ros2 launch robochief_nav2_bringup warehouse.launch.py [humans:=true|false] [localization:=truth|amcl|odom] [gui:=false]
                                                      [show_bt:=true] [rear_camera:=d455|d435|d405|none] [dock:="x y yaw"|none]
 
@@ -10,11 +10,11 @@ Goals, waypoints, docking: RViz "Nav2 Goal" and the Navigation panel (or ros2 ru
 dock: a panel with an AprilTag at x y, facing yaw (models/dock). The robot's rear RealSense sees the tag,
 apriltag_ros gives TF camera -> dock_tag, config/docking.xml backs the robot up to it.
 localization: truth = map->odom from Gazebo ground truth (scripts/gazebo_truth.py), the stand-in for
-Vicon on the lab robots (default: the omni wheels slip in Gazebo and the odometry drifts by metres,
+a motion capture system (default: the omni wheels slip in Gazebo and the odometry drifts by metres,
 more than AMCL recovers from); amcl = AMCL on /scan from the spawn pose; odom = static map->odom.
 Humans: scripts/humans.py (routes in HUMANS, ~1 m/s), written into a copy of the no-roof warehouse
 world: animated actors + invisible collision cylinders that the lidar (and the costmaps) see.
-Needs robochief_gazebo (robochief_ws) and small_warehouse_world (sim_ws).
+Needs robochief_gazebo and small_warehouse_world.
 """
 import os
 import sys
