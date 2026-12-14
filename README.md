@@ -78,8 +78,10 @@ the format of `robochief_nav2_bringup/maps/racetrack_grid.yaml`.
 - a source of obstacles: with `params_extra:=<path>/config/warehouse.yaml`, a static `/map` and a 2D lidar on
   `/scan`; by default, a `PointCloud2` of obstacles on `/vicon_obstacles`
 
-> **Status:** developed and tested in simulation; not yet validated on the real robot. Start with low
-> `max_linear_vel` and `max_linear_acc` in `config/nav2.yaml`, and keep an emergency stop within reach.
+> **Status:** point-to-point navigation is validated on the real robot, with motion capture for localization and
+> obstacles: six runs of up to 26 m at up to 5.2 m/s, with a tracking error of 5 to 8 cm rms. Docking and area
+> coverage have been tested in simulation only. Start with low `max_linear_vel` and `max_linear_acc` in
+> `config/nav2.yaml`, and keep an emergency stop within reach.
 
 ## Packages
 
